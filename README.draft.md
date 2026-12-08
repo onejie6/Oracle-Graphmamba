@@ -10,12 +10,11 @@ Yijie Xu<sup>1</sup>, Shiyi Weng<sup>1</sup>, Jinxuan Fang<sup>1</sup>, Chenghan
 
 <sup>1</sup>School of Informatics, Xiamen University  <sup>2</sup>Department of Computer Science, Aberystwyth University
 
-[**Paper**](#) · [**Project Page**](#) · [**Demo**](#) · [**Citation**](#citation)
+**Paper** (proceedings link coming soon) · [**Code**](#code) · [**Citation**](#citation)
 
-<!-- ASSET: assets/teaser.gif
-     Left: oracle bone input. Middle: the extracted stroke graph, nodes lighting up in Fiedler order.
-     Right: DDIM denoising from noise to the modern glyph (50 steps, ~3 s loop). -->
 <img src="assets/teaser.gif" width="90%" alt="From an oracle bone glyph to its stroke graph to the modern character">
+
+<sub>The stroke graph lights up in Fiedler order, then the diffusion model draws the modern character in 50 DDIM steps.</sub>
 
 </div>
 
@@ -91,26 +90,18 @@ flowchart LR
 
 ## Gallery
 
-<!-- ASSET: assets/gallery.png — rows drawn at random per structure subset with a fixed seed:
-     oracle input | stroke graph | ours | target. -->
 <img src="assets/gallery.png" width="100%" alt="Oracle input, stroke graph, output and target">
+
+<sub>One test sample per structure type, drawn at random with a fixed seed. Stroke colors follow the Fiedler order.</sub>
 
 <details>
 <summary><b>Watch the graph steer the layout</b></summary>
 
-<!-- ASSET: assets/graph_swap.gif — same category, the graph swapped between two oracle instances;
-     the output layout follows the graph. -->
 <img src="assets/graph_swap.gif" width="80%" alt="Swapping the stroke graph changes the layout">
 
+<sub>An example: the category stays fixed while the stroke graph comes from another oracle instance of the same character; the generated layout follows the graph.</sub>
+
 </details>
-
-## Interactive demo
-
-Try it in the browser on the **[project page](#)**:
-
-- **Slider view** — drag to compare the oracle input with the generated glyph.
-- **Graph explorer** — hover a stroke to see its node features and its place in the Fiedler order.
-- **Denoising player** — step through the 50 DDIM steps.
 
 ## Code
 

@@ -3,3 +3,4 @@ __pycache__/
 *.pth
 *.png
 !assets/*.png
+readme_preview.html

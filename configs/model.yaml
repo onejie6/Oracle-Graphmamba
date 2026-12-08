@@ -1,0 +1,26 @@
+# OracleGraphMamba model hyperparameters.
+
+encoder:
+  in_dim: 8               # node feature: start (x, y), end (x, y), center (x, y), path length, box area
+  hidden_dim: 128
+  encoder: mamba_bi       # one Mamba block shared by both scan directions
+  mamba_d_state: 16
+  mamba_d_conv: 4
+  mamba_expand: 1
+
+structure_pretraining:    # masked graph repair
+  mask_ratio: [0.15, 0.35]
+  lambda: {feat: 1.0, adj: 1.0, cls: 0.5, deg: 0.3, smooth: 0.1, known: 0.5}
+
+diffusion:
+  model_channels: 64
+  channel_mult: [1, 2, 4, 8]
+  num_res_blocks: 2
+  dropout: 0.1
+  image_size: 128
+  context_dim: 128
+  T: 1000
+  beta_start: 1.0e-4
+  beta_end: 0.02
+  condition_dropout: 0.2  # graph and category dropped jointly for classifier-free guidance
+  lambda: {noise: 1.0, x0: 0.5, edge: 0.2, edge_gamma: 3.0}

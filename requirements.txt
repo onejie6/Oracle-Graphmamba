@@ -1,0 +1,11 @@
+numpy
+scipy
+scikit-image
+opencv-python
+Pillow
+svgpathtools
+svgwrite
+PyYAML
+matplotlib
+torch>=2.1
+mamba-ssm>=2.2   # CUDA only; needed for the Mamba encoder

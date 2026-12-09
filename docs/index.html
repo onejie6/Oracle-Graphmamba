@@ -7,223 +7,207 @@
 <meta name="description" content="OracleGraphMamba (AAAI 2027): GraphMamba-based stroke topology encoding for skeleton-guided oracle bone script modernization.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #0b3d3e;          /* deep ink teal */
-    --ink-2: #115254;
-    --text: #1d2a2b;
-    --muted: #5b6a6b;
-    --faint: #8a9798;
-    --cinnabar: #8f6a1f;     /* deep bronze accent */
-    --cinnabar-soft: rgba(184, 138, 42, .12);
-    --bronze: #b88a2a;       /* bronze gold */
-    --bronze-soft: rgba(184, 138, 42, .18);
-    --bone: #faf3e7;         /* bone-white band */
+    --text: #1d1f22;
+    --muted: #5f646b;
+    --faint: #8d9298;
+    --accent: #3a5a98;            /* muted indigo, matches the blue of our method in the paper figures */
+    --accent-soft: rgba(58, 90, 152, .08);
+    --accent-line: rgba(58, 90, 152, .35);
+    --page: #ffffff;
+    --band: #f6f4ef;              /* warm paper band */
     --paper: #ffffff;
-    --line: #e8dfcf;
-    --shadow: 0 10px 28px rgba(11, 61, 62, .12);
-    --shadow-hover: 0 16px 36px rgba(11, 61, 62, .18), 0 0 0 1px rgba(184, 138, 42, .35);
+    --line: #e6e2d9;
+    --line-strong: #cfc9bc;
+    --shadow: 0 1px 2px rgba(29, 31, 34, .04), 0 8px 24px rgba(29, 31, 34, .06);
+    --shadow-hover: 0 2px 4px rgba(29, 31, 34, .05), 0 18px 40px rgba(29, 31, 34, .10);
     --img-bg: #ffffff;
     --serif: "Castoro", Georgia, "Times New Roman", serif;
     --sans: "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    --han: "Noto Serif SC", "Songti SC", "SimSun", serif;
-    --page: #ffffff;
+    --han: "Songti SC", "Noto Serif SC", "SimSun", serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --ink: #7fc4c0; --ink-2: #9ad3cf; --text: #e9ece9; --muted: #aab6b3; --faint: #7d8a88;
-      --cinnabar: #e0bd6a; --cinnabar-soft: rgba(217, 178, 90, .14); --bronze: #d9b25a; --bronze-soft: rgba(217, 178, 90, .16);
-      --bone: #13201f; --paper: #182625; --line: #2a3a38; --page: #0f1a19; --img-bg: #f6f2ea;
-      --shadow: 0 10px 28px rgba(0, 0, 0, .35); --shadow-hover: 0 16px 36px rgba(0, 0, 0, .45), 0 0 0 1px rgba(217, 178, 90, .4);
+      --text: #e8e6e1; --muted: #a9adb3; --faint: #7c8187; --accent: #9db4e6; --accent-soft: rgba(157, 180, 230, .10); --accent-line: rgba(157, 180, 230, .4);
+      --page: #141516; --band: #1a1b1d; --paper: #1f2123; --line: #2d2f33; --line-strong: #3b3e43; --img-bg: #f5f3ee;
+      --shadow: 0 8px 24px rgba(0,0,0,.35); --shadow-hover: 0 18px 40px rgba(0,0,0,.5);
     }
   }
   :root[data-theme="dark"] {
-    --ink: #7fc4c0; --ink-2: #9ad3cf; --text: #e9ece9; --muted: #aab6b3; --faint: #7d8a88;
-    --cinnabar: #e0bd6a; --cinnabar-soft: rgba(217, 178, 90, .14); --bronze: #d9b25a; --bronze-soft: rgba(217, 178, 90, .16);
-    --bone: #13201f; --paper: #182625; --line: #2a3a38; --page: #0f1a19; --img-bg: #f6f2ea;
-    --shadow: 0 10px 28px rgba(0, 0, 0, .35); --shadow-hover: 0 16px 36px rgba(0, 0, 0, .45), 0 0 0 1px rgba(217, 178, 90, .4);
+    --text: #e8e6e1; --muted: #a9adb3; --faint: #7c8187; --accent: #9db4e6; --accent-soft: rgba(157, 180, 230, .10); --accent-line: rgba(157, 180, 230, .4);
+    --page: #141516; --band: #1a1b1d; --paper: #1f2123; --line: #2d2f33; --line-strong: #3b3e43; --img-bg: #f5f3ee;
+    --shadow: 0 8px 24px rgba(0,0,0,.35); --shadow-hover: 0 18px 40px rgba(0,0,0,.5);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
-  .band { background: var(--bone); }
-  .band.white { background: var(--page); }
-  a { color: var(--ink); }
+  .wrap { max-width: 1000px; margin-left: auto; margin-right: auto; padding-left: 16px; padding-right: 16px; }
+  .band { background: var(--band); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  a { color: var(--accent); }
 
   /* ================= HERO ================= */
-  .hero { position: relative; overflow: hidden; padding: 72px 0 44px; text-align: center;
-          background: radial-gradient(1200px 420px at 50% -10%, var(--bone) 0%, var(--page) 70%); }
-  .hero-art { position: absolute; inset: 0; pointer-events: none; }
-  .hero-art svg { position: absolute; opacity: .16; }
-  .hero-art .stroke-anim { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: .022; }
-  .hero > .wrap { position: relative; }
-  .venue { position: relative; display: inline-flex; align-items: center; gap: 10px; overflow: hidden;
-           padding: 9px 18px; border-radius: 999px; font: 600 12.5px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase;
-           color: #fff; background: linear-gradient(115deg, #0b3d3e 0%, #115254 42%, #0b3d3e 100%); box-shadow: 0 8px 20px rgba(11,61,62,.2); }
-  .venue::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
-                  background: linear-gradient(105deg, transparent 35%, rgba(217,178,90,.55) 50%, transparent 65%);
-                  animation: shimmer 4.5s ease-in-out infinite; }
-  .venue .dot { width: 7px; height: 7px; border-radius: 50%; background: #e3bd5d; box-shadow: 0 0 0 0 rgba(227,189,93,.6); animation: pulse 2.2s infinite; }
-  @keyframes shimmer { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(227,189,93,.6); } 70% { box-shadow: 0 0 0 9px rgba(227,189,93,0); } 100% { box-shadow: 0 0 0 0 rgba(227,189,93,0); } }
-  h1 { font: 400 clamp(40px, 7vw, 68px)/1.04 var(--serif); margin: 22px 0 6px; color: var(--ink); letter-spacing: -.01em; }
-  h1 .g { font-style: italic; color: var(--cinnabar); }
-  .subtitle { font: 400 clamp(18px, 2.6vw, 24px)/1.4 var(--serif); color: var(--text); max-width: 780px; margin: 0 auto; }
-  .seal-row { display: flex; justify-content: center; gap: 10px; margin: 18px 0 0; }
-  .seal-row span { font: 700 13px/1 var(--han); color: var(--cinnabar); border: 1.5px solid var(--cinnabar); border-radius: 4px; padding: 5px 7px; letter-spacing: .06em; }
-  .authors { margin: 26px auto 4px; max-width: 860px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
-  .author { font-size: 16.5px; padding: 3px 9px; border-radius: 8px; color: var(--text); transition: background .18s, color .18s; }
-  .author:hover { background: var(--cinnabar-soft); color: var(--cinnabar); }
-  .author sup, .affil sup { color: var(--cinnabar); font-weight: 700; margin-left: 1px; }
-  .affil { color: var(--muted); font-size: 14.5px; line-height: 1.8; }
-  .affil .dotsep { color: var(--bronze); margin: 0 8px; }
+  .hero { padding: 76px 0 52px; text-align: center; }
+  .venue { font: 600 12.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .venue b { color: var(--text); font-weight: 700; }
+  h1 { font: 400 clamp(42px, 7vw, 70px)/1.04 var(--serif); margin: 20px 0 10px; letter-spacing: -.012em; }
+  h1 i { font-style: italic; color: var(--accent); }
+  .subtitle { font: 400 clamp(18px, 2.6vw, 24px)/1.42 var(--serif); color: var(--muted); max-width: 780px; margin: 0 auto; }
+  .authors { margin: 30px auto 4px; max-width: 880px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+  .author { font-size: 16.5px; color: var(--text); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .18s, color .18s; }
+  .author:hover { color: var(--accent); border-bottom-color: var(--accent-line); }
+  .author sup, .affil sup { color: var(--accent); font-weight: 600; margin-left: 1px; }
+  .affil { color: var(--muted); font-size: 14.5px; line-height: 1.8; margin-top: 6px; }
+  .affil .sep { display: inline-block; width: 1px; height: 12px; background: var(--line-strong); margin: 0 12px; vertical-align: -1px; }
   .note { color: var(--faint); font-size: 13px; }
-  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-  .buttons a { display: inline-flex; align-items: center; gap: 9px; font: 600 14.5px/1 var(--sans); color: #fff; background: #0b3d3e;
-               border-radius: 999px; padding: 12px 20px; text-decoration: none; box-shadow: 0 6px 16px rgba(11,61,62,.18);
-               transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
-  .buttons a:hover { transform: translateY(-2px); background: #115254; box-shadow: 0 12px 26px rgba(11,61,62,.24), 0 0 0 3px rgba(217,178,90,.35); }
-  .buttons a[aria-disabled="true"] { background: #e9e2d4; color: #7c7466; box-shadow: none; pointer-events: none; }
+  .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .buttons a { display: inline-flex; align-items: center; gap: 9px; font: 500 14.5px/1 var(--sans); color: var(--text); background: var(--paper);
+               border: 1px solid var(--line-strong); border-radius: 999px; padding: 11px 19px; text-decoration: none;
+               transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, color .18s ease; }
+  .buttons a:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--accent-line); color: var(--accent); }
+  .buttons a[aria-disabled="true"] { color: var(--faint); border-style: dashed; pointer-events: none; }
   .buttons svg { width: 17px; height: 17px; fill: currentColor; }
 
-  .tldr { position: relative; max-width: 860px; margin: 38px auto 0; text-align: left; background: var(--paper); border-radius: 16px;
-          padding: 22px 26px 22px 30px; box-shadow: var(--shadow); border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+  /* glyph strip: stroke graphs written in an even rhythm */
+  .strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; max-width: 820px; margin: 44px auto 0; }
+  .strip .tile { aspect-ratio: 1; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .strip svg { position: absolute; inset: 9%; width: 82%; height: 82%; }
+  .strip polyline { fill: none; stroke: var(--text); stroke-width: .03; stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s ease; }
+  .strip polyline.fresh { stroke: var(--accent); }
+  .strip-cap { color: var(--faint); font-size: 12.5px; margin-top: 12px; }
+
+  .tldr { max-width: 860px; margin: 40px auto 0; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+          padding: 24px 28px; box-shadow: var(--shadow); transition: transform .22s ease, box-shadow .22s ease; }
   .tldr:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
-  .tldr::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0;
-                  background: linear-gradient(var(--cinnabar), var(--bronze)); }
-  .tldr .lab { font: 700 12px/1 var(--sans); letter-spacing: .16em; color: var(--cinnabar); margin-bottom: 8px; }
-  .tldr p { margin: 0; font: 400 18px/1.6 var(--serif); color: var(--text); }
-  .tldr em { color: var(--ink); font-style: italic; }
-  .tldr .hl { background: linear-gradient(transparent 62%, var(--bronze-soft) 62%); font-weight: 600; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 860px; margin: 18px auto 0; }
-  .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px 12px; text-align: center;
-          transition: transform .2s ease, box-shadow .2s ease, border-color .2s; }
-  .stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: transparent; }
-  .stat .v { font: 600 25px/1.15 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .stat .v small { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 1px; }
-  .stat .k { font-size: 12.5px; color: var(--muted); letter-spacing: .04em; margin-top: 6px; }
-  .stat .d { font-size: 12px; color: var(--cinnabar); font-weight: 600; margin-top: 2px; }
+  .eyebrow { font: 700 11.5px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+  .tldr p { margin: 10px 0 0; font: 400 18.5px/1.62 var(--serif); }
+  .tldr em { font-style: italic; }
+  .tldr .hl { background: linear-gradient(transparent 64%, var(--accent-soft) 64%); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 860px; margin: 16px auto 0; }
+  .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 10px 14px; text-align: center;
+          transition: transform .22s ease, box-shadow .22s ease; }
+  .stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .stat .v { font: 400 31px/1.1 var(--serif); color: var(--text); }
+  .stat .v small { font-size: 17px; color: var(--muted); }
+  .stat .k { font-size: 12.5px; color: var(--muted); letter-spacing: .03em; margin-top: 6px; }
+  .stat .d { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 3px; }
 
   /* ================= SECTIONS ================= */
-  section, section.wrap { padding-top: 76px; padding-bottom: 76px; }
-  .sec-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 34px; }
-  .seal { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--paper); color: var(--bronze);
-          font: 700 19px/1 var(--han); border: 1.5px solid var(--bronze); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--bronze-soft), 0 6px 14px rgba(11,61,62,.10); }
-  h2 { font: 400 clamp(28px, 3.8vw, 38px)/1.15 var(--serif); margin: 0; color: var(--ink); }
-  h3 { font: 400 22px/1.25 var(--serif); margin: 0 0 6px; color: var(--ink); }
+  section.wrap { padding-top: 84px; padding-bottom: 84px; }
+  .sec-head { text-align: center; margin-bottom: 38px; }
+  .sec-head h2 { font: 400 clamp(30px, 4vw, 40px)/1.15 var(--serif); margin: 12px 0 0; }
+  .sec-head h2::after { content: ""; display: block; width: 44px; height: 2px; background: var(--accent); margin: 18px auto 0; border-radius: 2px; }
+  .sec-head p { color: var(--muted); max-width: 680px; margin: 16px auto 0; }
+  h3 { font: 400 22px/1.25 var(--serif); margin: 0; }
   p { margin: 0 0 14px; }
-  .abstract { font: 400 17.5px/1.8 var(--serif); text-align: justify; hyphens: auto; max-width: 860px; margin: 0 auto; }
-  .abstract b { color: var(--ink); }
+  .abstract { font: 400 17.5px/1.85 var(--serif); text-align: justify; hyphens: auto; max-width: 860px; margin: 0 auto; }
+  .abstract b { font-weight: 700; }
 
   figure { margin: 0; }
-  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); transition: transform .22s ease, box-shadow .22s ease; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); transition: transform .22s ease, box-shadow .22s ease; }
   .card.lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
-  .fig { padding: 14px; }
-  .fig img { width: 100%; display: block; border-radius: 8px; background: var(--img-bg); }
-  figcaption { color: var(--muted); font: 400 15px/1.6 var(--serif); margin: 14px auto 0; max-width: 900px; text-align: justify; }
+  .fig { padding: 16px; }
+  .fig img { width: 100%; display: block; border-radius: 10px; background: var(--img-bg); }
+  figcaption { color: var(--muted); font: 400 15px/1.65 var(--serif); margin: 16px auto 0; max-width: 900px; }
   figcaption b { color: var(--text); }
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
-  .step { padding: 20px 20px 18px; }
-  .step .n { display: inline-flex; align-items: center; gap: 8px; font: 700 11.5px/1 var(--sans); color: var(--cinnabar); letter-spacing: .14em; margin-bottom: 10px; }
-  .step .n i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--cinnabar-soft); }
-  .step p { color: var(--muted); font-size: 14.5px; margin: 0; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
+  .step { padding: 24px 24px 22px; }
+  .step .num { font: 400 44px/1 var(--serif); color: var(--accent); opacity: .35; }
+  .step .lab { font: 700 11px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); margin: 14px 0 6px; }
+  .step p { color: var(--muted); font-size: 14.5px; margin: 10px 0 0; }
 
   .results { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: stretch; }
-  .tablecard { padding: 18px 20px 14px; }
+  .tablecard { padding: 22px 22px 16px; }
   table.res { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
   table.res th, table.res td { padding: 10px 8px; text-align: right; }
   table.res th:first-child, table.res td:first-child { text-align: left; }
-  table.res thead th { font: 600 12.5px/1.2 var(--sans); color: var(--ink); letter-spacing: .03em; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  table.res thead th { font: 600 12.5px/1.2 var(--sans); color: var(--muted); border-top: 1.5px solid var(--text); border-bottom: 1px solid var(--text); }
   table.res tbody td { border-bottom: 1px solid var(--line); transition: background .15s; }
-  table.res tbody tr:hover td { background: var(--bone); }
-  table.res tr.ours td { font-weight: 700; color: var(--ink); background: var(--cinnabar-soft); border-bottom: 2px solid var(--ink); }
-  table.res tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--cinnabar); }
-  .tcap { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  table.res tbody tr:hover td { background: var(--band); }
+  table.res tr.ours td { font-weight: 700; background: var(--accent-soft); border-bottom: 1.5px solid var(--text); }
+  table.res tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  .tcap { color: var(--muted); font-size: 13px; margin-top: 12px; }
 
   /* ================= DEMOS ================= */
-  .lede { text-align: center; color: var(--muted); max-width: 720px; margin: -8px auto 26px; }
-  .demo { padding: 24px; margin-top: 22px; }
-  .demo-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .demo-title .tag { font: 700 11px/1 var(--sans); letter-spacing: .14em; color: var(--bronze); border: 1px solid var(--bronze); border-radius: 999px; padding: 5px 9px; }
-  .demo > p { color: var(--muted); font-size: 14.5px; margin: 6px 0 14px; max-width: 700px; }
-  .chips { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 14px; scrollbar-width: thin; }
-  .chips button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 70px; padding: 7px 4px 6px;
-                  border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); cursor: pointer; color: var(--text);
+  .demo { margin-top: 26px; overflow: hidden; }
+  .demo-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: baseline; padding: 24px 26px 18px; border-bottom: 1px solid var(--line); }
+  .demo-head .idx { font: 400 32px/1 var(--serif); color: var(--accent); opacity: .4; grid-row: span 2; }
+  .demo-head p { color: var(--muted); font-size: 14.5px; margin: 0; max-width: 700px; }
+  .demo-body { padding: 18px 26px 26px; }
+  .chips { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 16px; scrollbar-width: thin; }
+  .chips button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 70px; padding: 7px 4px 6px;
+                  border: 1px solid var(--line); border-radius: 12px; background: var(--paper); cursor: pointer; color: var(--text);
                   transition: transform .16s ease, box-shadow .16s ease, border-color .16s; }
-  .chips button:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(11,61,62,.14); border-color: var(--bronze); }
+  .chips button:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
   .chips button img { width: 48px; height: 48px; object-fit: contain; background: var(--img-bg); border-radius: 7px; }
-  .chips button .ch { font: 500 17px/1.1 var(--han); }
-  .chips button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 3px var(--bronze-soft), 0 10px 20px rgba(11,61,62,.14); }
-  .chips button[aria-pressed="true"] .ch { color: var(--cinnabar); }
-  .stage { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
+  .chips button .ch { font: 400 16px/1.1 var(--han); color: var(--muted); }
+  .chips button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .chips button[aria-pressed="true"] .ch { color: var(--accent); }
+  .stage { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
   .stage > .col { flex: 1 1 320px; min-width: 0; max-width: 440px; }
   .meta { text-align: center; color: var(--muted); font-size: 14px; margin-top: 12px; }
-  .ch-big { font: 700 22px/1 var(--han); color: var(--cinnabar); vertical-align: -3px; margin-right: 6px; }
+  .ch-big { font: 400 21px/1 var(--han); color: var(--text); vertical-align: -3px; margin-right: 8px; }
 
-  .compare { position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--img-bg);
-             touch-action: none; cursor: ew-resize; border: 1px solid var(--line); user-select: none; outline: none; box-shadow: 0 8px 22px rgba(11,61,62,.1); }
-  .compare:focus-visible { box-shadow: 0 0 0 3px var(--bronze-soft); }
+  .compare { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--img-bg);
+             touch-action: none; cursor: ew-resize; border: 1px solid var(--line); user-select: none; outline: none; box-shadow: var(--shadow); }
+  .compare:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }
   .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .compare .top { clip-path: inset(0 50% 0 0); }
-  .compare .bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #b88a2a; transform: translateX(-1px); pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
-  .compare .knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%;
-                   background: linear-gradient(145deg, #d4ab4e, #a87b22); display: grid; place-items: center; transform: translate(-50%, -50%); pointer-events: none;
-                   box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 8px 18px rgba(140,104,30,.35); }
-  .compare .knob svg { width: 20px; height: 20px; fill: #fff; }
-  .compare .ctag { position: absolute; top: 12px; font: 700 11px/1 var(--sans); letter-spacing: .1em; padding: 7px 10px;
-                   border-radius: 999px; color: #fff; pointer-events: none; }
-  .compare .ctag.l { left: 12px; background: rgba(11,61,62,.88); } .compare .ctag.r { right: 12px; background: rgba(250,243,231,.95); color: #7a5a17; box-shadow: inset 0 0 0 1px rgba(184,138,42,.45); }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--paper); padding: 3px; gap: 3px; }
-  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 15px; border-radius: 999px; font: 600 13px/1 var(--sans); cursor: pointer; transition: background .15s, color .15s; }
-  .seg button[aria-pressed="true"] { background: #0b3d3e; color: #fff; }
+  .compare .bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 1.5px; background: #2b2e33; transform: translateX(-.75px); pointer-events: none; }
+  .compare .knob { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1.5px solid #2b2e33;
+                   display: grid; place-items: center; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+  .compare .knob svg { width: 18px; height: 18px; fill: #2b2e33; }
+  .compare .ctag { position: absolute; top: 12px; font: 600 11px/1 var(--sans); letter-spacing: .12em; padding: 6px 9px; border-radius: 6px;
+                   color: #2b2e33; background: rgba(255,255,255,.92); border: 1px solid #e0ddd6; pointer-events: none; }
+  .compare .ctag.l { left: 12px; } .compare .ctag.r { right: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 15px; border-radius: 999px; font: 500 13px/1 var(--sans); cursor: pointer; transition: background .15s, color .15s; }
+  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-  .graph-wrap { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--img-bg); box-shadow: 0 8px 22px rgba(11,61,62,.1); }
+  .graph-wrap { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--img-bg); box-shadow: var(--shadow); }
   .graph-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .13; }
   .graph-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .stroke { fill: none; stroke-width: .016; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s, stroke-width .15s; }
   .hit { fill: none; stroke: transparent; stroke-width: .05; cursor: pointer; }
-  .edge { stroke: #6c7584; stroke-width: .004; stroke-dasharray: .012 .01; opacity: .7; }
+  .edge { stroke: #7a7f86; stroke-width: .004; stroke-dasharray: .012 .01; opacity: .7; }
   .node { stroke: #fff; stroke-width: .005; }
   .dim .stroke:not(.on), .dim .node:not(.on) { opacity: .14; }
   .dim .edge:not(.on) { opacity: .06; }
-  .edge.on { stroke: #b88a2a; opacity: 1; stroke-dasharray: none; stroke-width: .006; }
+  .edge.on { stroke: #3a5a98; opacity: 1; stroke-dasharray: none; stroke-width: .006; }
   .stroke.on { stroke-width: .026; }
   .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 10px; }
-  .legend .bar { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725); }
+  .legend .bar { flex: 1; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725); }
   table.feat { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  table.feat td { padding: 9px 13px; border-bottom: 1px solid var(--line); }
+  table.feat td { padding: 9px 14px; border-bottom: 1px solid var(--line); }
   table.feat tr:last-child td { border-bottom: 0; }
   table.feat td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-  table.feat tr:first-child td { background: var(--bone); }
-  .btn { display: inline-flex; align-items: center; gap: 9px; border: 0; background: #0b3d3e; color: #fff; border-radius: 999px; padding: 11px 18px;
-         font: 600 14px/1 var(--sans); cursor: pointer; box-shadow: 0 6px 16px rgba(11,61,62,.18); transition: transform .18s, box-shadow .18s, background .18s; }
-  .btn:hover { transform: translateY(-2px); background: #115254; box-shadow: 0 12px 24px rgba(11,61,62,.24), 0 0 0 3px rgba(217,178,90,.35); }
-  .btn svg { width: 14px; height: 14px; fill: currentColor; }
-  .scan-dir { font-size: 13.5px; color: var(--cinnabar); min-height: 22px; margin-top: 12px; font-weight: 600; }
+  table.feat tr:first-child td { background: var(--band); }
+  .btn { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--text); border-radius: 999px;
+         padding: 10px 17px; font: 500 14px/1 var(--sans); cursor: pointer; transition: transform .18s, box-shadow .18s, border-color .18s, color .18s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--accent-line); color: var(--accent); }
+  .btn svg { width: 13px; height: 13px; fill: currentColor; }
+  .scan-dir { font-size: 13.5px; color: var(--accent); min-height: 22px; margin-top: 12px; font-weight: 500; }
 
   .frames { display: grid; grid-template-columns: repeat(3, minmax(0, 214px)); gap: 18px; justify-content: center; }
   .frame { text-align: center; }
-  .frame .px { width: 100%; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); background-color: var(--img-bg); background-repeat: no-repeat;
-               box-shadow: 0 8px 20px rgba(11,61,62,.1); }
+  .frame .px { width: 100%; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); background-color: var(--img-bg); background-repeat: no-repeat; box-shadow: var(--shadow); }
   .frame .px.empty { background-image: none !important; display: grid; place-items: center; color: #8c959f; font-size: 12.5px; padding: 12px; }
   .frame .px.empty::after { content: "prediction starts at step 1"; }
-  .frame .cap { font-size: 13px; color: var(--muted); margin-top: 9px; }
-  .player { display: flex; gap: 14px; align-items: center; margin: 22px auto 0; max-width: 680px; }
-  .player input[type=range] { flex: 1; accent-color: var(--cinnabar); }
+  .frame .cap { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .player { display: flex; gap: 14px; align-items: center; margin: 24px auto 0; max-width: 680px; }
+  .player input[type=range] { flex: 1; accent-color: var(--accent); }
   .stepno { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); min-width: 96px; text-align: right; }
 
   .bib { position: relative; max-width: 860px; margin: 0 auto; }
-  .bib pre { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; overflow-x: auto; box-shadow: var(--shadow);
+  .bib pre { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px; overflow-x: auto; box-shadow: var(--shadow);
              font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; color: var(--text); }
-  .bib button { position: absolute; top: 12px; right: 12px; border: 1px solid var(--line); background: var(--bone); color: var(--ink);
-                border-radius: 8px; padding: 7px 11px; font: 600 12.5px/1 var(--sans); cursor: pointer; transition: transform .15s; }
-  .bib button:hover { transform: translateY(-1px); }
-  footer { padding: 30px 0 44px; color: var(--faint); font-size: 13px; text-align: center; line-height: 1.9; border-top: 1px solid var(--line); }
+  .bib button { position: absolute; top: 12px; right: 12px; }
+  footer { padding: 32px 0 46px; color: var(--faint); font-size: 13px; text-align: center; line-height: 1.9; border-top: 1px solid var(--line); }
   footer a { color: var(--muted); }
 
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -232,28 +216,27 @@
   @media (max-width: 760px) {
     .steps, .results { grid-template-columns: 1fr; }
     .stats { grid-template-columns: repeat(2, 1fr); }
+    .strip { grid-template-columns: repeat(4, 1fr); }
     .frames { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .demo { padding: 16px; }
-    .hero { padding-top: 48px; }
-    section, section.wrap { padding-top: 52px; padding-bottom: 52px; }
+    .demo-head, .demo-body { padding-left: 16px; padding-right: 16px; }
+    .hero { padding-top: 52px; }
+    section.wrap { padding-top: 56px; padding-bottom: 56px; }
   }
 </style>
 </head>
 <body>
 
 <header class="hero">
-  <div class="hero-art" id="heroArt" aria-hidden="true"></div>
   <div class="wrap">
-    <span class="venue"><span class="dot"></span>AAAI 2027 · Main Technical Track</span>
-    <h1>Oracle<span class="g">Graph</span>Mamba</h1>
+    <div class="venue"><b>AAAI 2027</b> &nbsp;·&nbsp; Main Technical Track</div>
+    <h1>Oracle<i>Graph</i>Mamba</h1>
     <p class="subtitle">GraphMamba-Based Stroke Topology Encoding for Skeleton-Guided Oracle Bone Script Modernization</p>
-    <div class="seal-row" aria-hidden="true"><span>甲骨</span><span>笔画图</span><span>扩散生成</span></div>
     <div class="authors">
       <span class="author">Yijie Xu<sup>1</sup></span><span class="author">Shiyi Weng<sup>1</sup></span><span class="author">Jinxuan Fang<sup>1</sup></span>
       <span class="author">Chenghang Li<sup>1</sup></span><span class="author">Fei Chao<sup>1,2*</sup></span><span class="author">Xiang Chang<sup>2</sup></span>
       <span class="author">Changjing Shang<sup>2</sup></span><span class="author">Qiang Shen<sup>2</sup></span>
     </div>
-    <div class="affil"><sup>1</sup>School of Informatics, Xiamen University<span class="dotsep">◆</span><sup>2</sup>Department of Computer Science, Aberystwyth University</div>
+    <div class="affil"><sup>1</sup>School of Informatics, Xiamen University<span class="sep"></span><sup>2</sup>Department of Computer Science, Aberystwyth University</div>
     <div class="note">*Corresponding author</div>
     <div class="buttons">
       <a href="#" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3v5h5"/></svg>Paper · coming soon</a>
@@ -262,8 +245,11 @@
       <a href="#citation"><svg viewBox="0 0 24 24"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-4-2-4-5zm7 0h4v4h-3c0 2 1 3 3 3v2c-3 0-4-2-4-5z"/></svg>BibTeX</a>
     </div>
 
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="strip-cap">Stroke graphs of eight oracle glyphs, written stroke by stroke in Fiedler order.</div>
+
     <div class="tldr reveal">
-      <div class="lab">TL;DR</div>
+      <div class="eyebrow">TL;DR</div>
       <p>Oracle glyphs survive as <em>fragments</em>. OracleGraphMamba reads them as an <span class="hl">explicit stroke graph</span>, encodes its topology with a local GatedGCN and a <span class="hl">bidirectional Mamba</span> over the Fiedler order, and lets a diffusion model write the modern character — the category decides <em>which</em> character, the graph decides <em>how it is laid out</em>.</p>
     </div>
     <div class="stats reveal">
@@ -280,23 +266,23 @@
   <figcaption><b>From oracle bone to modern character.</b> The oracle skeleton is traced into a stroke graph whose nodes light up in Fiedler order; conditioned on this graph and on the target category, a diffusion model draws the modern glyph in 50 DDIM steps.</figcaption>
 </section></div>
 
-<div class="band white"><section class="wrap reveal" id="abstract">
-  <div class="sec-head"><span class="seal">摘</span><h2>Abstract</h2></div>
+<section class="wrap reveal" id="abstract">
+  <div class="sec-head"><div class="eyebrow">Overview</div><h2>Abstract</h2></div>
   <p class="abstract">Oracle bone script modernization converts a degraded oracle glyph into a modern Chinese character image under a known target category. The central challenge is that surviving raster evidence is frequently fragmented, whereas the output must preserve both category identity and coherent character structure. We present <b>OracleGraphMamba</b>, a structure-first conditional diffusion framework that converts a thinned oracle skeleton into a stroke graph before synthesis. Nodes represent traced stroke segments, and edges encode geometric adjacency and traversal continuity. A residual GatedGCN captures local contacts, while a topology-serialized bidirectional Mamba block models long-range composition. Their fused tokens condition a diffusion U-Net through cross-attention, and a separate category embedding controls target identity. Training combines masked graph repair and classification pretraining with structure-conditioned diffusion optimization under an edge-aware objective. On the paired HUST-OBC benchmark, OracleGraphMamba achieves 80.1% OCR-Acc, 28.6 FID, and 75.8% Topo-F1. Compared with the retrained OBSD baseline, it improves OCR-Acc and Topo-F1 by 4.8 and 4.6 percentage points, respectively, while reducing FID by 6.8. The largest OCR-Acc gains occur on enclosure structures and damaged inputs. These results demonstrate that explicit stroke topology is an effective conditioning representation for closed-set oracle-to-modern glyph generation.</p>
-</section></div>
+</section>
 
 <div class="band"><section class="wrap reveal" id="method">
-  <div class="sec-head"><span class="seal">法</span><h2>Method</h2></div>
+  <div class="sec-head"><div class="eyebrow">Approach</div><h2>Method</h2></div>
   <figure class="card lift fig"><img src="img/framework.png" alt="OracleGraphMamba framework: stroke topology extraction, joint topology encoder, and skeleton-guided conditional diffusion"></figure>
   <div class="steps">
-    <div class="card lift step"><div class="n"><i>1</i>STROKE GRAPH</div><h3>Prior-driven topology</h3><p>The oracle image is thinned and traced into stroke segments; each stroke becomes a node with an 8-D geometric feature, linked by geometric and traversal edges and ordered by the Fiedler vector.</p></div>
-    <div class="card lift step"><div class="n"><i>2</i>ENCODER</div><h3>Local–global encoding</h3><p>Residual GatedGCN layers model local contacts; a shared bidirectional Mamba block scans the serialized nodes for graph-wide context; a learned gate fuses both into structural tokens.</p></div>
-    <div class="card lift step"><div class="n"><i>3</i>GENERATION</div><h3>Conditional diffusion</h3><p>The tokens enter a diffusion U-Net through cross-attention while a category embedding fixes the identity; masked graph pretraining and an edge-aware loss train the pipeline.</p></div>
+    <div class="card lift step"><div class="num">01</div><div class="lab">Stroke graph</div><h3>Prior-driven topology</h3><p>The oracle image is thinned and traced into stroke segments; each stroke becomes a node with an 8-D geometric feature, linked by geometric and traversal edges and ordered by the Fiedler vector.</p></div>
+    <div class="card lift step"><div class="num">02</div><div class="lab">Encoder</div><h3>Local–global encoding</h3><p>Residual GatedGCN layers model local contacts; a shared bidirectional Mamba block scans the serialized nodes for graph-wide context; a learned gate fuses both into structural tokens.</p></div>
+    <div class="card lift step"><div class="num">03</div><div class="lab">Generation</div><h3>Conditional diffusion</h3><p>The tokens enter a diffusion U-Net through cross-attention while a category embedding fixes the identity; masked graph pretraining and an edge-aware loss train the pipeline.</p></div>
   </div>
 </section></div>
 
-<div class="band white"><section class="wrap reveal" id="results">
-  <div class="sec-head"><span class="seal">果</span><h2>Results</h2></div>
+<section class="wrap reveal" id="results">
+  <div class="sec-head"><div class="eyebrow">Evaluation</div><h2>Results</h2></div>
   <div class="results">
     <div class="card lift tablecard">
       <table class="res">
@@ -316,71 +302,76 @@
       <div class="tcap" style="text-align:center"><b style="color:var(--text)">Accuracy–quality trade-off.</b> Ours sits in the high-accuracy, low-FID corner.</div>
     </figure>
   </div>
-</section></div>
+</section>
 
 <div class="band"><section class="wrap reveal" id="explore">
-  <div class="sec-head"><span class="seal">探</span><h2>Explore the model</h2></div>
-  <p class="lede">Characters are ordered from simple to complex. All outputs are single samples from a fixed noise seed.</p>
+  <div class="sec-head"><div class="eyebrow">Interactive</div><h2>Explore the model</h2><p>Characters are ordered from simple to complex. All outputs are single samples from a fixed noise seed.</p></div>
 
   <div class="card demo" id="compare">
-    <div class="demo-title"><h3>Oracle ↔ modern, side by side</h3><span class="tag">DRAG</span></div>
-    <p>Drag the handle (or use ← →). Left of the line is the generated glyph, right of it the oracle input — follow how each oracle component carries over into the modern character.</p>
-    <div class="chips" id="cmpThumbs" role="group" aria-label="Choose a character"></div>
-    <div class="stage"><div class="col">
-      <div style="text-align:center;margin-bottom:14px">
-        <div class="seg" role="group" aria-label="Compare the oracle input with">
-          <button type="button" data-mode="out" aria-pressed="true">vs. our output</button>
-          <button type="button" data-mode="tgt" aria-pressed="false">vs. target</button>
+    <div class="demo-head"><div class="idx">i</div><h3>Oracle and modern, side by side</h3>
+      <p>Drag the handle (or use ← →). Left of the line is the generated glyph, right of it the oracle input — follow how each oracle component carries over into the modern character.</p></div>
+    <div class="demo-body">
+      <div class="chips" id="cmpThumbs" role="group" aria-label="Choose a character"></div>
+      <div class="stage"><div class="col">
+        <div style="text-align:center;margin-bottom:14px">
+          <div class="seg" role="group" aria-label="Compare the oracle input with">
+            <button type="button" data-mode="out" aria-pressed="true">vs. our output</button>
+            <button type="button" data-mode="tgt" aria-pressed="false">vs. target</button>
+          </div>
         </div>
-      </div>
-      <div class="compare" id="cmp" tabindex="0" role="slider" aria-label="Comparison position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-        <img id="cmpBase" alt="Oracle input"><img id="cmpTop" class="top" alt="Generated glyph">
-        <span class="ctag l" id="cmpTagL">OUTPUT</span><span class="ctag r">ORACLE</span>
-        <div class="bar" id="cmpBar"></div>
-        <div class="knob" id="cmpKnob"><svg viewBox="0 0 24 24"><path d="M9 6 3 12l6 6V6zm6 0v12l6-6-6-6z"/></svg></div>
-      </div>
-      <div class="meta" id="cmpMeta"></div>
-    </div></div>
+        <div class="compare" id="cmp" tabindex="0" role="slider" aria-label="Comparison position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img id="cmpBase" alt="Oracle input"><img id="cmpTop" class="top" alt="Generated glyph">
+          <span class="ctag l" id="cmpTagL">OUTPUT</span><span class="ctag r">ORACLE</span>
+          <div class="bar" id="cmpBar"></div>
+          <div class="knob" id="cmpKnob"><svg viewBox="0 0 24 24"><path d="M9 6 3 12l6 6V6zm6 0v12l6-6-6-6z"/></svg></div>
+        </div>
+        <div class="meta" id="cmpMeta"></div>
+      </div></div>
+    </div>
   </div>
 
   <div class="card demo" id="graph">
-    <div class="demo-title"><h3>Stroke graph explorer</h3><span class="tag">HOVER</span></div>
-    <p>Each traced stroke is a node, colored by its rank in the Fiedler order; dashed lines are edges. Hover or tap a stroke to read its node feature, or play the bidirectional scan that the Mamba block reads.</p>
-    <div class="chips" id="grThumbs" role="group" aria-label="Choose a character"></div>
-    <div class="stage">
-      <div class="col">
-        <div class="graph-wrap"><img id="grImg" alt=""><svg id="grSvg" viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet"></svg></div>
-        <div class="legend"><span>first</span><span class="bar"></span><span>last in Fiedler order</span></div>
-      </div>
-      <div class="col">
-        <table class="feat" id="grTable" aria-live="polite"></table>
-        <div style="margin-top:16px"><button class="btn" id="scanBtn" type="button"></button></div>
-        <div class="scan-dir" id="scanDir"></div>
+    <div class="demo-head"><div class="idx">ii</div><h3>Stroke graph explorer</h3>
+      <p>Each traced stroke is a node, colored by its rank in the Fiedler order; dashed lines are edges. Hover or tap a stroke to read its node feature, or play the bidirectional scan that the Mamba block reads.</p></div>
+    <div class="demo-body">
+      <div class="chips" id="grThumbs" role="group" aria-label="Choose a character"></div>
+      <div class="stage">
+        <div class="col">
+          <div class="graph-wrap"><img id="grImg" alt=""><svg id="grSvg" viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="legend"><span>first</span><span class="bar"></span><span>last in Fiedler order</span></div>
+        </div>
+        <div class="col">
+          <table class="feat" id="grTable" aria-live="polite"></table>
+          <div style="margin-top:16px"><button class="btn" id="scanBtn" type="button"></button></div>
+          <div class="scan-dir" id="scanDir"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card demo" id="denoise">
-    <div class="demo-title"><h3>Denoising player</h3><span class="tag">PLAY</span></div>
-    <p>Step through the 50 DDIM steps. The middle panel is the current noisy sample; the right panel is the clean glyph the model predicts from it at that step — the structure settles early, details sharpen late.</p>
-    <div class="chips" id="dnThumbs" role="group" aria-label="Choose a character"></div>
-    <div class="frames">
-      <div class="frame"><div class="px" id="dnIn"></div><div class="cap">Oracle input</div></div>
-      <div class="frame"><div class="px" id="dnXt"></div><div class="cap">Current sample x<sub>t</sub></div></div>
-      <div class="frame"><div class="px" id="dnX0"></div><div class="cap">Predicted clean glyph</div></div>
-    </div>
-    <div class="player">
-      <button class="btn" id="dnPlay" type="button" aria-label="Play"></button>
-      <input type="range" id="dnRange" min="0" max="50" value="0" aria-label="Denoising step">
-      <span class="stepno" id="dnStep">step 0 / 50</span>
+    <div class="demo-head"><div class="idx">iii</div><h3>Denoising player</h3>
+      <p>Step through the 50 DDIM steps. The middle panel is the current noisy sample; the right panel is the clean glyph the model predicts from it at that step — the structure settles early, details sharpen late.</p></div>
+    <div class="demo-body">
+      <div class="chips" id="dnThumbs" role="group" aria-label="Choose a character"></div>
+      <div class="frames">
+        <div class="frame"><div class="px" id="dnIn"></div><div class="cap">Oracle input</div></div>
+        <div class="frame"><div class="px" id="dnXt"></div><div class="cap">Current sample x<sub>t</sub></div></div>
+        <div class="frame"><div class="px" id="dnX0"></div><div class="cap">Predicted clean glyph</div></div>
+      </div>
+      <div class="player">
+        <button class="btn" id="dnPlay" type="button" aria-label="Play"></button>
+        <input type="range" id="dnRange" min="0" max="50" value="0" aria-label="Denoising step">
+        <span class="stepno" id="dnStep">step 0 / 50</span>
+      </div>
     </div>
   </div>
 </section></div>
 
-<div class="band white"><section class="wrap reveal" id="citation">
-  <div class="sec-head"><span class="seal">引</span><h2>Citation</h2></div>
+<section class="wrap reveal" id="citation">
+  <div class="sec-head"><div class="eyebrow">Reference</div><h2>Citation</h2></div>
   <div class="bib">
-    <button type="button" id="copyBib">Copy</button>
+    <button class="btn" type="button" id="copyBib">Copy</button>
 <pre id="bibText">@inproceedings{xu2027oraclegraphmamba,
   title     = {OracleGraphMamba: GraphMamba-Based Stroke Topology Encoding for
                Skeleton-Guided Oracle Bone Script Modernization},
@@ -390,7 +381,7 @@
   year      = {2027}
 }</pre>
   </div>
-</section></div>
+</section>
 
 <footer>
   <div class="wrap">Project S202610384579 supported by XMU Training Program of Innovation for Undergraduates.<br>
@@ -412,37 +403,40 @@ function viridis(t) {
 const NS = "http://www.w3.org/2000/svg";
 function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 
-/* hero: stroke graphs write themselves stroke by stroke, in Fiedler order */
-(function hero() {
-  const art = document.getElementById("heroArt"); if (!art || !S.length) return;
-  const picks = ["立", "老", "來", "枚"].map(c => S.find(s => s.char === c)).filter(Boolean);
-  const spots = [["-2%", "6%", "300px"], ["78%", "2%", "280px"], ["4%", "58%", "220px"], ["82%", "54%", "240px"]];
-  picks.forEach((s, j) => {
-    const [l, t, w] = spots[j];
-    const svg = el("svg", { viewBox: "0 0 1 1", width: w, height: w }); svg.style.left = l; svg.style.top = t;
+/* glyph strip: one tile after another, strokes in Fiedler order, in an even rhythm; hold, then rewrite */
+(function strip() {
+  const box = document.getElementById("strip"); if (!box || !S.length) return;
+  const STROKE = 0.16, GAP = 0.25, HOLD = 3.2;
+  const tiles = S.slice(0, 8).map(s => {
+    const t = document.createElement("div"); t.className = "tile";
+    const svg = el("svg", { viewBox: "0 0 1 1", preserveAspectRatio: "xMidYMid meet" });
     const order = s.rank.map((r, i) => [r, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    const paths = order.map((i, k) => {
-      const p = el("polyline", { points: s.strokes[i].map(q => q.join(",")).join(" "), class: "stroke-anim",
-                                 stroke: k % 2 ? "#b88a2a" : "#0b3d3e" });
-      svg.appendChild(p); return p;
-    });
-    art.appendChild(svg);
+    const paths = order.map(i => { const p = el("polyline", { points: s.strokes[i].map(q => q.join(",")).join(" ") }); svg.appendChild(p); return p; });
+    t.appendChild(svg); box.appendChild(t);
     paths.forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = reduced ? 0 : L; });
-    if (reduced) return;
-    const loop = () => {
-      paths.forEach((p, k) => {
-        const L = p.getTotalLength();
-        p.style.transition = "none"; p.style.strokeDashoffset = L; p.getBoundingClientRect();
-        p.style.transition = `stroke-dashoffset .7s ease ${0.35 * k + j * 0.6}s`; p.style.strokeDashoffset = 0;
-      });
-      setTimeout(loop, (0.35 * paths.length + j * 0.6 + 4.5) * 1000);
-    };
-    loop();
+    return paths;
   });
+  if (reduced) return;
+  const total = tiles.reduce((a, p) => a + p.length * STROKE + GAP, 0);
+  function play() {
+    let t0 = 0;
+    tiles.forEach(paths => {
+      paths.forEach((p, k) => {
+        const L = p.getTotalLength(), at = t0 + k * STROKE;
+        p.style.transition = "none"; p.style.strokeDashoffset = L; p.classList.remove("fresh"); p.getBoundingClientRect();
+        p.style.transition = `stroke-dashoffset ${STROKE * 1.6}s ease-out ${at}s, stroke .6s ease`;
+        p.style.strokeDashoffset = 0;
+        setTimeout(() => { p.classList.add("fresh"); setTimeout(() => p.classList.remove("fresh"), 700); }, at * 1000);
+      });
+      t0 += paths.length * STROKE + GAP;
+    });
+    setTimeout(play, (total + HOLD) * 1000);
+  }
+  play();
 })();
 
 /* reveal on scroll */
-const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .1 }) : null;
 document.querySelectorAll(".reveal").forEach(n => io ? io.observe(n) : n.classList.add("in"));
 
 function chips(box, list, onPick) {
@@ -562,9 +556,10 @@ chips(document.getElementById("dnThumbs"), D, setDn);
 
 /* BibTeX copy */
 document.getElementById("copyBib").onclick = async e => {
-  try { await navigator.clipboard.writeText(document.getElementById("bibText").textContent); e.target.textContent = "Copied"; }
-  catch { e.target.textContent = "Select & copy"; }
-  setTimeout(() => e.target.textContent = "Copy", 1600);
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById("bibText").textContent); b.textContent = "Copied"; }
+  catch { b.textContent = "Select & copy"; }
+  setTimeout(() => b.textContent = "Copy", 1600);
 };
 </script>
 </body>

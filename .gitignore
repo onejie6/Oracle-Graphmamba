@@ -4,3 +4,4 @@ __pycache__/
 *.png
 !assets/*.png
 readme_preview.html
+!docs/img/*.png

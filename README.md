@@ -97,7 +97,7 @@ Compare oracle inputs with our outputs, explore stroke graphs node by node, and 
 
 <img src="assets/gallery.png" width="100%" alt="Oracle input, stroke graph, output and target">
 
-<sub>One test sample per structure type, drawn at random with a fixed seed. Stroke colors follow the Fiedler order.</sub>
+<sub>One test sample per structure type. Stroke colors follow the Fiedler order.</sub>
 
 <details>
 <summary><b>Watch the graph steer the layout</b></summary>

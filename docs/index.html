@@ -253,10 +253,10 @@
       <p>Oracle glyphs survive as <em>fragments</em>. OracleGraphMamba reads them as an <span class="hl">explicit stroke graph</span>, encodes its topology with a local GatedGCN and a <span class="hl">bidirectional Mamba</span> over the Fiedler order, and lets a diffusion model write the modern character — the category decides <em>which</em> character, the graph decides <em>how it is laid out</em>.</p>
     </div>
     <div class="stats reveal">
-      <div class="stat"><div class="v">80.1<small>%</small></div><div class="k">OCR-Acc</div><div class="d">+4.8 vs. OBSD</div></div>
-      <div class="stat"><div class="v">75.8<small>%</small></div><div class="k">Topo-F1</div><div class="d">+4.6 vs. OBSD</div></div>
-      <div class="stat"><div class="v">28.6</div><div class="k">FID</div><div class="d">−6.8 vs. OBSD</div></div>
-      <div class="stat"><div class="v">+7.3</div><div class="k">OCR-Acc, damaged inputs</div><div class="d">vs. OBSD · largest gain</div></div>
+      <div class="stat"><div class="v">80.1<small>%</small></div><div class="k">OCR-Acc</div><div class="d">target character recognized</div></div>
+      <div class="stat"><div class="v">75.8<small>%</small></div><div class="k">Topo-F1</div><div class="d">skeleton agreement</div></div>
+      <div class="stat"><div class="v">28.6</div><div class="k">FID</div><div class="d">lower is better</div></div>
+      <div class="stat"><div class="v">71.4<small>%</small></div><div class="k">OCR-Acc, damaged inputs</div><div class="d">fragmented oracle glyphs</div></div>
     </div>
   </div>
 </header>

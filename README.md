@@ -34,7 +34,7 @@ condition a **diffusion U-Net**, while a separate category embedding fixes the t
 | 🧩 **Explicit stroke topology** | Strokes become graph nodes; geometric and traversal edges keep contacts and continuity that raster pixels lose. |
 | 🔁 **Local–global encoding** | Residual GatedGCN for local attachment, bidirectional Mamba over a Fiedler order for character-wide context. |
 | 🎯 **Category + graph conditioning** | The category says *which* character; the graph says *how* this instance is laid out. |
-| 📈 **Results** | 80.1% OCR-Acc, 28.6 FID and 75.8% Topo-F1 on paired HUST-OBC; +4.8 OCR-Acc and −6.8 FID over OBSD. |
+| 📈 **Results** | 80.1% OCR-Acc, 28.6 FID and 75.8% Topo-F1 on paired HUST-OBC, best among all compared methods on every metric. |
 
 ## Method
 

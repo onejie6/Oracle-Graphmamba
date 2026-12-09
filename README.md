@@ -138,7 +138,7 @@ python examples/forward_check.py path/to/oracle.png
 <img src="assets/graph_demo.png" width="70%" alt="An oracle bone glyph and its stroke graph in Fiedler order">
 
 The data pipeline, training scripts, sampler and pretrained weights are not part of this release.
-Images can be obtained from [HUST-OBC](https://github.com/Yuliang-Liu/Open-Oracle).
+Images can be obtained from [HUST-OBC](https://github.com/Pengjie-W/HUST-OBC).
 
 ## Citation
 
@@ -154,7 +154,7 @@ Images can be obtained from [HUST-OBC](https://github.com/Yuliang-Liu/Open-Oracl
 ## Acknowledgments
 
 Project S202610384579 supported by XMU Training Program of Innovation for Undergraduates.
-We thank the authors of [HUST-OBC](https://github.com/Yuliang-Liu/Open-Oracle) for the dataset.
+We thank the authors of [HUST-OBC](https://github.com/Pengjie-W/HUST-OBC) for the dataset.
 
 ## Contact
 

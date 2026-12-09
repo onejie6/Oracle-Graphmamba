@@ -153,7 +153,7 @@ Images can be obtained from [HUST-OBC](https://github.com/Pengjie-W/HUST-OBC).
 
 ## Acknowledgments
 
-Project S202610384579 supported by XMU Training Program of Innovation for Undergraduates.
+This work was supported by the National Key Research and Development Program of China (Grant No. 2026YFE0122800), the XMU Training Program of Innovation for Undergraduates (Project No. S202610384579), the Xiamen Municipal Natural Science Foundation Project (No. 3502Z202573010), and the Key Program of the National Natural Science Foundation of China Joint Fund (No. U23A20383).
 We thank the authors of [HUST-OBC](https://github.com/Pengjie-W/HUST-OBC) for the dataset.
 
 ## Contact
